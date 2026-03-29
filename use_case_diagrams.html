@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Use Case Diagrams - Hệ thống Quản lý Tài chính</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 30px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 50px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .diagram-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .diagram-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .diagram-section p {
+            color: #555;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+        
+        .mermaid {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 50px;
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Use Case Diagrams - Hệ thống Quản lý Tài chính</h1>
+        
+        <!-- 1. Use Case Tổng Quát -->
+        <div class="diagram-section">
+            <h2>1. 🔄 Use Case Diagram Tổng Quát</h2>
+            <p>Hiển thị toàn bộ chức năng chính của hệ thống và phân quyền người dùng (Nhân viên, Thu ngân, Giám đốc)</p>
+            <div class="mermaid">
+graph TB
+    subgraph Actors[" "]
+        E["👤 Nhân viên"]
+        C["💼 Thu ngân"]
+        D["👨‍💼 Giám đốc"]
+    end
+    
+    subgraph UseCases["Chức năng hệ thống"]
+        UC1["🔐 Đăng nhập"]
+        UC2["📄 Quản lý chứng từ"]
+        UC3["📈 Xem thống kê báo cáo"]
+        UC4["📥 Xuất báo cáo thu chi"]
+        UC5["🔍 Tìm kiếm chứng từ"]
+        UC6["🚪 Đăng xuất"]
+        UC7["💰 Quản lý hạn mức"]
+    end
+    
+    E --> UC1
+    C --> UC1
+    D --> UC1
+    
+    E --> UC2
+    C --> UC2
+    D --> UC2
+    
+    E --> UC3
+    C --> UC3
+    D --> UC3
+    
+    E --> UC4
+    C --> UC4
+    D --> UC4
+    
+    E --> UC5
+    C --> UC5
+    D --> UC5
+    
+    E --> UC6
+    C --> UC6
+    D --> UC6
+    
+    D --> UC7
+            </div>
+        </div>
+
+        <!-- 2. Đăng nhập -->
+        <div class="diagram-section">
+            <h2>2. 🔐 Đăng nhập</h2>
+            <p>Người dùng nhập tài khoản và mật khẩu, hệ thống xác thực và cấp quyền truy cập</p>
+            <div class="mermaid">
+graph TD
+    U["👤 Người dùng"]
+    UC1["🔐 Đăng nhập"]
+    UC2["📝 Nhập tài khoản & mật khẩu"]
+    UC3["🔍 Xác thực thông tin"]
+    UC4["✅ Cấp quyền truy cập"]
+    UC5["❌ Từ chối truy cập"]
+    
+    U -->|thực hiện| UC1
+    UC1 -->|bước 1| UC2
+    UC2 -->|bước 2| UC3
+    UC3 -->|thành công| UC4
+    UC3 -->|thất bại| UC5
+            </div>
+        </div>
+
+        <!-- 3. Quản lý chứng từ -->
+        <div class="diagram-section">
+            <h2>3. 📄 Quản lý chứng từ</h2>
+            <p>Thu ngân thêm chứng từ (thủ công/từ file), Giám đốc duyệt và đình chỉ</p>
+            <div class="mermaid">
+graph TB
+    subgraph Actors[" "]
+        E2["👤 Nhân viên"]
+        C2["💼 Thu ngân"]
+        D2["👨‍💼 Giám đốc"]
+    end
+    
+    subgraph Main["Quản lý chứng từ"]
+        UC_M["📄 Quản lý chứng từ"]
+    end
+    
+    subgraph Actions["Hành động"]
+        UC_AM["✏️ Thêm thủ công"]
+        UC_AF["📂 Thêm từ file"]
+        UC_AP["✅ Duyệt chứng từ"]
+        UC_SUS["🛑 Đình chỉ chứng từ"]
+    end
+    
+    E2 --> UC_M
+    C2 --> UC_M
+    D2 --> UC_M
+    
+    UC_M --> UC_AM
+    UC_M --> UC_AF
+    UC_M --> UC_AP
+    UC_M --> UC_SUS
+    
+    C2 -.->|quyền| UC_AM
+    C2 -.->|quyền| UC_AF
+    D2 -.->|quyền| UC_AP
+    D2 -.->|quyền| UC_SUS
+            </div>
+        </div>
+
+        <!-- 4. Xem thống kê báo cáo -->
+        <div class="diagram-section">
+            <h2>4. 📈 Xem thống kê báo cáo</h2>
+            <p>Hiển thị bảng lương và tổng quan thu chi của hệ thống</p>
+            <div class="mermaid">
+graph TD
+    U2["👤 Người dùng"]
+    UC_VR["📈 Xem thống kê báo cáo"]
+    UC_VS["💰 Xem bảng lương"]
+    UC_VIE["💸 Xem tổng quan thu chi"]
+    
+    U2 -->|truy cập| UC_VR
+    UC_VR -->|chọn| UC_VS
+    UC_VR -->|chọn| UC_VIE
+            </div>
+        </div>
+
+        <!-- 5. Xuất báo cáo thu chi -->
+        <div class="diagram-section">
+            <h2>5. 📥 Xuất báo cáo thu chi</h2>
+            <p>Chọn khoảng thời gian, tạo báo cáo và tải xuống file Excel</p>
+            <div class="mermaid">
+graph TD
+    U3["👤 Người dùng"]
+    UC_ER["📥 Xuất báo cáo thu chi"]
+    UC_SP["📅 Chọn khoảng thời gian"]
+    UC_GR["⚙️ Tạo báo cáo"]
+    UC_DR["⬇️ Tải xuống báo cáo"]
+    
+    U3 -->|yêu cầu| UC_ER
+    UC_ER -->|bước 1| UC_SP
+    UC_SP -->|bước 2| UC_GR
+    UC_GR -->|bước 3| UC_DR
+            </div>
+        </div>
+
+        <!-- 6. Tìm kiếm chứng từ -->
+        <div class="diagram-section">
+            <h2>6. 🔍 Tìm kiếm chứng từ thu chi</h2>
+            <p>Nhập từ khóa, lọc theo loại (thu/chi) và trạng thái (pending/approved/rejected)</p>
+            <div class="mermaid">
+graph TD
+    U4["👤 Người dùng"]
+    UC_ST["🔍 Tìm kiếm chứng từ"]
+    UC_ESQ["💬 Nhập từ khóa"]
+    UC_FT["🏷️ Lọc theo loại"]
+    UC_FS["🔂 Lọc theo trạng thái"]
+    UC_DR2["📊 Hiển thị kết quả"]
+    
+    U4 -->|thực hiện| UC_ST
+    UC_ST -->|option 1| UC_ESQ
+    UC_ST -->|option 2| UC_FT
+    UC_ST -->|option 3| UC_FS
+    UC_ESQ -->|output| UC_DR2
+    UC_FT -->|output| UC_DR2
+    UC_FS -->|output| UC_DR2
+            </div>
+        </div>
+
+        <!-- 7. Đăng xuất -->
+        <div class="diagram-section">
+            <h2>7. 🚪 Đăng xuất</h2>
+            <p>Xác nhận, xóa phiên làm việc và quay về màn hình đăng nhập</p>
+            <div class="mermaid">
+graph TD
+    U5["👤 Người dùng"]
+    UC_LO["🚪 Đăng xuất"]
+    UC_CLO["❓ Xác nhận đăng xuất"]
+    UC_CS["🧹 Xóa phiên làm việc"]
+    UC_RTL["🔄 Quay về đăng nhập"]
+    
+    U5 -->|yêu cầu| UC_LO
+    UC_LO -->|bước 1| UC_CLO
+    UC_CLO -->|bước 2| UC_CS
+    UC_CS -->|bước 3| UC_RTL
+            </div>
+        </div>
+
+        <!-- 8. Quản lý hạn mức -->
+        <div class="diagram-section">
+            <h2>8. 💰 Quản lý hạn mức</h2>
+            <p>Chỉ Giám đốc có quyền xem, thiết lập và cập nhật hạn mức chi tiêu theo tháng</p>
+            <div class="mermaid">
+graph TD
+    D3["👨‍💼 Giám đốc"]
+    UC_ML["💰 Quản lý hạn mức"]
+    UC_VL["👁️ Xem hạn mức chi tiêu"]
+    UC_SL["✏️ Thiết lập hạn mức"]
+    UC_UL["🔄 Cập nhật hạn mức"]
+    
+    D3 -->|quyền| UC_ML
+    UC_ML -->|chức năng| UC_VL
+    UC_ML -->|chức năng| UC_SL
+    UC_ML -->|chức năng| UC_UL
+            </div>
+        </div>
+
+        <footer>
+            <p>✨ Hệ thống Quản lý Tài chính - BlueTech SoftWare VN ✨</p>
+            <p>Được tạo ngày: 19/03/2026</p>
+        </footer>
+    </div>
+
+    <script>
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+        mermaid.contentLoaded();
+    </script>
+</body>
+</html>

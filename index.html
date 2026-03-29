@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlueTech SoftWare VN - IOManager</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <!-- Màn hình đăng nhập chọn vai trò -->
+    <div id="login-overlay" class="login-overlay">
+        <form class="login-card" onsubmit="login(event)">
+            <h2>Đăng nhập hệ thống</h2>
+            <p class="login-subtitle">Quản lý tài chính doanh nghiệp</p>
+            <div class="login-field">
+                <label for="login-username">Tài khoản</label>
+                <input id="login-username" type="text" placeholder="Nhập tên đăng nhập..." required />
+            </div>
+            <div class="login-field">
+                <label for="login-password">Mật khẩu</label>
+                <div class="login-pass">
+                    <input id="login-password" type="password" placeholder="Nhập mật khẩu..." required />
+                    <button type="button" class="pass-toggle" aria-label="Hiện mật khẩu" onclick="toggleLoginPassword()">
+                        <span class="pass-ico pass-ico--show" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z" stroke="currentColor" stroke-width="1.8"/>
+                                <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" stroke="currentColor" stroke-width="1.8"/>
+                            </svg>
+                        </span>
+                        <span class="pass-ico pass-ico--hide hidden" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M3 5.5 21 18.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                                <path d="M2.5 12s3.5-7 9.5-7c2.1 0 4 .8 5.6 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                                <path d="M21.5 12s-3.5 7-9.5 7c-2.1 0-4-.8-5.6-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                                <path d="M10 10.2a3.5 3.5 0 0 0 4.8 4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                            </svg>
+                        </span>
+                    </button>
+                </div>
+            </div>
+            <button type="submit" class="btn login-btn">Đăng nhập</button>
+        </form>
+    </div>
+
+    <!-- Ứng dụng chính (ẩn cho đến khi đăng nhập) -->
+    <div id="app-root" class="hidden">
+        <!-- Top Navigation -->
+        <header class="topnav">
+            <div class="brand">
+                <div class="brand-mark">IO</div>
+                <div class="brand-text">
+                    <div class="brand-title">BlueTech SoftWare VN</div>
+                    <div class="brand-subtitle">IOManager</div>
+                </div>
+            </div>
+
+            <nav class="nav">
+                <button type="button" class="nav-item active" data-screen="dashboard" data-tip="Dashboard" onclick="setScreen('dashboard')">
+                    <span class="nav-ico" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M4 13.5V20a1 1 0 0 0 1 1h5.5v-7.5H4Z" stroke="currentColor" stroke-width="1.8"/><path d="M13.5 21H19a1 1 0 0 0 1-1v-10a1 1 0 0 0-1-1h-5.5v12Z" stroke="currentColor" stroke-width="1.8"/><path d="M4 10.5V5a1 1 0 0 1 1-1h5.5v6.5H4Z" stroke="currentColor" stroke-width="1.8"/></svg>
+                    </span>
+                    <span class="nav-label">Dashboard</span>
+                </button>
+
+                <button type="button" class="nav-item" data-screen="transactions" data-tip="Giao dịch" onclick="setScreen('transactions')">
+                    <span class="nav-ico" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    </span>
+                    <span class="nav-label">Giao dịch</span>
+                </button>
+
+                <button type="button" class="nav-item" data-screen="history" data-tip="Lịch sử" onclick="setScreen('history')">
+                    <span class="nav-ico" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M7 4h10a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8"/><path d="M9 8h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9 12h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9 16h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    </span>
+                    <span class="nav-label">Lịch sử</span>
+                </button>
+
+                <button type="button" class="nav-item nav-item--director" data-screen="approvals" data-tip="Duyệt" onclick="setScreen('approvals')">
+                    <span class="nav-ico" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M9.2 12.6 11 14.4 15.2 10.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 21a9 9 0 1 0-9-9 9 9 0 0 0 9 9Z" stroke="currentColor" stroke-width="1.8"/></svg>
+                    </span>
+                    <span class="nav-label">Duyệt</span>
+                </button>
+
+                <button type="button" class="nav-item" data-screen="suspended" data-tip="Đình chỉ" onclick="setScreen('suspended')">
+                    <span class="nav-ico" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M6 7h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M10 11v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M14 11v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9 7l1-2h4l1 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 7l1 14h8l1-14" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                    </span>
+                    <span class="nav-label">Đình chỉ</span>
+                </button>
+            </nav>
+
+            <button type="button" class="profile-btn" onclick="setScreen('profile')">
+                <span class="profile-ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M12 12a4.2 4.2 0 1 0-4.2-4.2A4.2 4.2 0 0 0 12 12Z" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 20.2a8.5 8.5 0 0 1 15 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </span>
+                <span class="profile-meta">
+                    <span id="nav-username" class="profile-name">—</span>
+                    <span id="current-role-label" class="profile-role">Chưa đăng nhập</span>
+                </span>
+            </button>
+        </header>
+
+        <main class="screens">
+            <!-- SCREEN: Dashboard -->
+            <section class="screen active" id="screen-dashboard">
+                <div class="sidebar-right" id="dashboard-panel">
+                    <div class="stats-header">
+                        <h3>Dashboard</h3>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <!-- Cột trái: thẻ lớn tổng quan -->
+                        <div class="dash-col dash-col-left">
+                            <div class="dashboard-card dashboard-card--summary">
+                                <h4>Tổng quan Thu / Chi</h4>
+                                <div class="bar-bg">
+                                    <div id="income-bar" class="bar-fill income"></div>
+                                </div>
+                                <div class="bar-bg">
+                                    <div id="outcome-bar" class="bar-fill outcome"></div>
+                                </div>
+                                <div class="overview-row">
+                                    <div class="overview-stat">
+                                        <span>Thu đã duyệt</span>
+                                        <strong id="income-val">0 đ</strong>
+                                    </div>
+                                    <div class="overview-stat">
+                                        <span>Chi đã duyệt</span>
+                                        <strong id="outcome-val">0 đ</strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="dashboard-card spendcap-card" id="spendcap-card">
+                                <div class="spendcap-head">
+                                    <div>
+                                        <h4>Hạn mức chi tiêu (tháng)</h4>
+                                        <div class="spendcap-sub" id="spendcap-month">—</div>
+                                    </div>
+                                    <button id="spendcap-edit-btn" type="button" class="btn-alt btn-small spendcap-edit hidden" onclick="openSpendCapModal()">Chỉnh hạn mức</button>
+                                </div>
+                                <div class="spendcap-main">
+                                    <div class="spendcap-metric">
+                                        <span id="spendcap-used">0 đ</span>
+                                        <span class="spendcap-sep">/</span>
+                                        <span id="spendcap-limit">0 đ</span>
+                                    </div>
+                                    <div class="spendcap-note" id="spendcap-note">Đang tính theo Thu đã duyệt − Chi đã duyệt trong tháng.</div>
+                                </div>
+                                <div class="spendcap-bar">
+                                    <div id="spendcap-bar-fill" class="spendcap-bar-fill"></div>
+                                </div>
+                                <div class="spendcap-foot">
+                                    <span class="spendcap-pill" id="spendcap-status-pill">—</span>
+                                    <span class="spendcap-balance" id="spendcap-balance">Số dư tháng: 0 đ</span>
+                                </div>
+                            </div>
+
+                            <div class="dashboard-card">
+                                <h4>Lương cứng (tháng hiện tại)</h4>
+                                <div class="salary-row" id="salary-row-employee">
+                                    <span>Nhân viên</span>
+                                    <strong id="salary-base-employee">0 đ</strong>
+                                </div>
+                                <div class="salary-row" id="salary-row-cashier">
+                                    <span>Thủ quỹ</span>
+                                    <strong id="salary-base-cashier">0 đ</strong>
+                                </div>
+                                <div class="salary-row" id="salary-row-director">
+                                    <span>Giám đốc KD</span>
+                                    <strong id="salary-base-director">0 đ</strong>
+                                </div>
+                                <div class="salary-hint">Lương cứng cố định theo vị trí.</div>
+                            </div>
+
+                            <div class="dashboard-card">
+                                <h4>Thưởng hoa hồng theo dự án (tháng hiện tại)</h4>
+                                <div class="salary-row" id="salary-bonus-row-employee">
+                                    <span>Nhân viên</span>
+                                    <strong id="salary-bonus-employee">0 đ</strong>
+                                </div>
+                                <div class="salary-row" id="salary-bonus-row-cashier">
+                                    <span>Thủ quỹ</span>
+                                    <strong id="salary-bonus-cashier">0 đ</strong>
+                                </div>
+                                <div class="salary-row" id="salary-bonus-row-director">
+                                    <span>Giám đốc KD</span>
+                                    <strong id="salary-bonus-director">0 đ</strong>
+                                </div>
+                                <div class="salary-hint">Tính từ % doanh thu từng loại dự án + 5% lợi nhuận ròng cho Giám đốc.</div>
+                            </div>
+                        </div>
+
+                        <!-- Cột phải: biểu đồ -->
+                        <div class="dash-col dash-col-right">
+                            <div class="dashboard-card">
+                                <h4>Xu hướng Thu / Chi</h4>
+                                <div class="chart-wrap">
+                                    <canvas id="area-chart" height="200"></canvas>
+                                </div>
+                            </div>
+
+                            <div class="dashboard-card dashboard-card--pies">
+                                <div class="dashboard-pies">
+                                    <div class="dashboard-pie">
+                                        <h4>Thu theo danh mục</h4>
+                                        <div class="chart-wrap chart-wrap--pie">
+                                            <canvas id="pie-income" height="180"></canvas>
+                                        </div>
+                                    </div>
+                                    <div class="dashboard-pie">
+                                        <h4>Chi theo danh mục</h4>
+                                        <div class="chart-wrap chart-wrap--pie">
+                                            <canvas id="pie-outcome" height="180"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SCREEN: Transactions -->
+            <section class="screen" id="screen-transactions">
+                <div class="container" id="main-panel">
+                    <h2>BlueTech SoftWare VN - IOManager</h2>
+
+                    <div class="budget-card">
+                        <h3>Quỹ doanh nghiệp hiện tại</h3>
+                        <h1 id="balance">0 VNĐ</h1>
+                    </div>
+
+                    <div class="form-control">
+                        <div id="input-main" class="input-tab-pane">
+                            <div class="type-toggle" data-toggle="main">
+                                <button type="button" class="toggle-btn toggle-income" onclick="setMainType('income')">Thu</button>
+                                <button type="button" class="toggle-btn toggle-outcome" onclick="setMainType('outcome')">Chi</button>
+                                <input type="hidden" id="main-type" value="outcome" />
+                            </div>
+
+                            <select id="category-select" aria-label="Danh mục"></select>
+
+                            <input type="text" id="detail" placeholder="Thông tin theo danh mục (tùy chọn)..." />
+                            <div id="detail-hint" class="detail-hint"></div>
+
+                            <input type="text" id="text" placeholder="Ghi chú..." />
+
+                            <input type="number" id="amount" placeholder="Số tiền..." min="0" />
+                            <button id="add-transaction-btn" class="btn" onclick="addTransaction()">Thêm giao dịch</button>
+                            <button id="import-btn" class="btn-alt" type="button" onclick="openImportModal()">Nhập từ file CSV/Excel...</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SCREEN: History -->
+            <section class="screen" id="screen-history">
+                <div class="history-toolbar">
+                    <div class="search-row">
+                        <span class="search-ico" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke="currentColor" stroke-width="1.8"/>
+                                <path d="M16.3 16.3 21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                            </svg>
+                        </span>
+                        <input id="history-search" class="search-input" type="search" placeholder="Tìm nhanh giao dịch (ghi chú, danh mục, chi tiết, số tiền)..." oninput="setHistorySearch(this.value)" />
+                        <span id="history-search-loading" class="search-loading hidden" aria-hidden="true"></span>
+                        <button id="history-search-clear" class="search-clear hidden" type="button" onclick="clearHistorySearch()" aria-label="Xóa tìm kiếm"></button>
+                    </div>
+                </div>
+
+                <div class="history-column" id="history-panel">
+                    <h2>Lịch sử & Sắp xếp giao dịch</h2>
+
+                    <div class="actions">
+                        <select id="history-sort" class="sort-select" onchange="changeHistorySort(this.value)">
+                            <option value="date_desc">Mới nhất trước</option>
+                            <option value="date_asc">Cũ nhất trước</option>
+                            <option value="amount_desc">Số tiền lớn nhất</option>
+                            <option value="amount_asc">Số tiền nhỏ nhất</option>
+                        </select>
+                    </div>
+
+                    <div class="actions">
+                        <button id="export-btn" class="btn-alt" onclick="openExportModal()">Xuất lịch sử...</button>
+                    </div>
+
+                    <div class="history-section">
+                        <div class="history-filter">
+                            <button type="button" class="history-filter-btn active" data-filter="all" onclick="setHistoryFilter('all')">Tất cả</button>
+                            <button type="button" class="history-filter-btn" data-filter="income" onclick="setHistoryFilter('income')">Thu</button>
+                            <button type="button" class="history-filter-btn" data-filter="outcome" onclick="setHistoryFilter('outcome')">Chi</button>
+                        </div>
+                        <div class="history-filter history-filter--status">
+                            <button type="button" class="history-filter-btn active" data-status="all" onclick="setHistoryStatus('all')">Tất cả trạng thái</button>
+                            <button type="button" class="history-filter-btn" data-status="pending" onclick="setHistoryStatus('pending')">Chờ duyệt</button>
+                            <button type="button" class="history-filter-btn" data-status="approved" onclick="setHistoryStatus('approved')">Đã duyệt</button>
+                            <button type="button" class="history-filter-btn" data-status="rejected" onclick="setHistoryStatus('rejected')">Từ chối</button>
+                        </div>
+                        <div id="history-main" class="history-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SCREEN: Approvals -->
+            <section class="screen" id="screen-approvals">
+                <div class="history-column">
+                    <h2>Duyệt giao dịch</h2>
+                    <div id="approval-panel" class="approval-panel">
+                        <h3>Giao dịch chờ duyệt</h3>
+                        <div id="pending-list" class="history-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SCREEN: Suspended -->
+            <section class="screen" id="screen-suspended">
+                <div class="history-column">
+                    <h2>Dữ liệu bị đình chỉ</h2>
+                    <div id="suspended-panel" class="suspended-panel">
+                        <div class="suspended-header">
+                            <h3>Danh sách đình chỉ</h3>
+                        </div>
+                        <div class="suspended-subtitle">Các giao dịch đã “đình chỉ” sẽ nằm ở đây. Bạn có thể khôi phục.</div>
+                        <div class="history-filter">
+                            <button type="button" class="history-filter-btn active" data-filter="all" onclick="setSuspendedFilter('all')">Tất cả</button>
+                            <button type="button" class="history-filter-btn" data-filter="income" onclick="setSuspendedFilter('income')">Thu</button>
+                            <button type="button" class="history-filter-btn" data-filter="outcome" onclick="setSuspendedFilter('outcome')">Chi</button>
+                        </div>
+                        <ul id="suspended-list" class="list"></ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SCREEN: Profile -->
+            <section class="screen" id="screen-profile">
+                <div class="container">
+                    <h2>Hồ sơ người dùng</h2>
+                    <div class="dashboard-card">
+                        <div class="profile-row">
+                            <span>Tài khoản</span>
+                            <strong id="profile-username">—</strong>
+                        </div>
+                        <div class="profile-row">
+                            <span>Vai trò</span>
+                            <strong id="profile-role">—</strong>
+                        </div>
+                    </div>
+                    <div id="profile-actions" style="margin-top:12px; display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
+                        <button type="button" class="btn-alt btn-small" onclick="logout()">Đăng xuất</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="footer-mark">BT</div>
+                    <div>
+                        <div class="footer-title">Công Ty TNHH BlueTech VN Software</div>
+                        <div class="footer-subtitle">Giải pháp phần mềm • Dịch vụ IT • Bảo trì hệ thống</div>
+                    </div>
+                </div>
+
+                <div class="footer-col">
+                    <div class="footer-heading">Giới thiệu</div>
+                    <div class="footer-text">
+                        BlueTech cung cấp giải pháp phần mềm và dịch vụ công nghệ cho doanh nghiệp: triển khai dự án,
+                        gia công dịch vụ IT, bảo trì hệ thống và tư vấn vận hành.
+                    </div>
+                </div>
+
+                <div class="footer-col">
+                    <div class="footer-heading">Liên hệ</div>
+                    <div class="footer-text">
+                        <div><strong>Địa chỉ:</strong> Đà Nẵng, Việt Nam</div>
+                        <div><strong>Facebook:</strong> <a class="footer-link" href="https://www.facebook.com/profile.php?id=61577265388084" target="_blank" rel="noopener noreferrer">BlueTech VN Software</a></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span>© <span id="footer-year"></span> BlueTech SoftWare VN. All rights reserved.</span>
+                <span class="footer-dot">•</span>
+                <span>IOManager</span>
+            </div>
+        </footer>
+
+    </div>
+
+    <audio id="success-sound" src="success.mp3" preload="auto"></audio>
+
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="loading-card">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">Đang xử lý, vui lòng chờ...</div>
+        </div>
+    </div>
+
+    <div id="export-modal" class="modal hidden">
+        <div class="modal-backdrop" onclick="closeExportModal()"></div>
+        <div class="modal-content">
+            <h3>Xuất lịch sử giao dịch</h3>
+            <div class="modal-grid">
+                <div class="modal-card">
+                    <div class="modal-section">
+                        <p><strong>Loại dữ liệu</strong></p>
+                        <div class="check-grid">
+                            <label class="check-pill"><input type="checkbox" id="export-main" checked> <span>Giao dịch chính</span></label>
+                            <label class="check-pill"><input type="checkbox" id="export-suspended"> <span>Bao gồm dữ liệu bị đình chỉ</span></label>
+                        </div>
+                    </div>
+                    <div class="modal-section">
+                        <p><strong>Bộ lọc</strong></p>
+                        <div class="modal-field">
+                            <span>Loại</span>
+                            <select id="export-type" class="modal-select">
+                                <option value="all">Tất cả</option>
+                                <option value="income">Thu</option>
+                                <option value="outcome">Chi</option>
+                            </select>
+                        </div>
+                        <div class="modal-field">
+                            <span>Tháng</span>
+                            <input type="month" id="export-month" class="modal-input" />
+                        </div>
+                    </div>
+                    <div class="modal-section">
+                        <p><strong>Định dạng file</strong></p>
+                        <select id="export-format" class="modal-select">
+                            <option value="csv">CSV</option>
+                            <option value="excel" selected>Excel (.xls)</option>
+                            <option value="pdf">PDF</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-card">
+                    <div class="modal-section">
+                        <p><strong>Cột muốn xuất</strong></p>
+                        <div class="check-grid check-grid--cols">
+                            <label class="check-pill"><input type="checkbox" class="export-col" data-col="date" checked> <span>Ngày</span></label>
+                            <label class="check-pill"><input type="checkbox" class="export-col" data-col="flow" checked> <span>Thu/Chi</span></label>
+                            <label class="check-pill"><input type="checkbox" class="export-col" data-col="category" checked> <span>Danh mục</span></label>
+                            <label class="check-pill"><input type="checkbox" class="export-col" data-col="notes" checked> <span>Ghi chú</span></label>
+                            <label class="check-pill"><input type="checkbox" class="export-col" data-col="detail" checked> <span>Thông tin đặc thù</span></label>
+                            <label class="check-pill"><input type="checkbox" class="export-col" data-col="amount" checked> <span>Số tiền</span></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-alt" onclick="closeExportModal()">Hủy</button>
+                <button class="btn" onclick="handleExport()">Xuất</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="import-modal" class="modal hidden">
+        <div class="modal-backdrop" onclick="closeImportModal()"></div>
+        <div class="modal-content">
+            <h3>Nhập giao dịch từ CSV/Excel</h3>
+            <div class="modal-grid">
+                <div class="modal-card">
+                    <div class="modal-section">
+                        <p><strong>Chọn file</strong></p>
+                        <input id="import-file" type="file" class="modal-input" accept=".csv,.xlsx,.xls" />
+                        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
+                            <button type="button" class="btn-alt btn-small" onclick="downloadImportSample('csv')">Tải file mẫu CSV (UTF-8)</button>
+                            <button type="button" class="btn-alt btn-small" onclick="downloadImportSample('xlsx')">Tải file mẫu Excel (.xlsx)</button>
+                        </div>
+                        <div class="modal-hint">
+                            Hỗ trợ <strong>.csv</strong>, <strong>.xlsx</strong>, <strong>.xls</strong>. Dòng đầu là tiêu đề.
+                        </div>
+                    </div>
+                    <div class="modal-section">
+                        <p><strong>Cột dữ liệu</strong></p>
+                        <div class="modal-hint">
+                            Tự nhận diện các cột: <strong>amount/số tiền</strong>, <strong>flowType/loại (thu|chi)</strong>, <strong>category/danh mục</strong>,
+                            <strong>text/ghi chú</strong>, <strong>detail/chi tiết</strong>. Nếu không có “loại”, hệ thống sẽ suy ra từ dấu +/− của số tiền.
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-card">
+                    <div class="modal-section">
+                        <p><strong>Xem nhanh</strong></p>
+                        <div id="import-preview" class="import-preview">Chưa chọn file.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-alt" type="button" onclick="closeImportModal()">Hủy</button>
+                <button id="import-run-btn" class="btn" type="button" onclick="handleImport()">Nhập & tạo giao dịch chờ duyệt</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="spendcap-modal" class="modal hidden">
+        <div class="modal-backdrop" onclick="closeSpendCapModal()"></div>
+        <div class="modal-content">
+            <h3>Chỉnh hạn mức chi tiêu tháng</h3>
+            <div class="modal-grid">
+                <div class="modal-card">
+                    <div class="modal-section">
+                        <p><strong>Tháng áp dụng</strong></p>
+                        <div class="modal-hint" id="spendcap-modal-month">—</div>
+                    </div>
+                    <div class="modal-section">
+                        <p><strong>Hạn mức âm cho phép</strong></p>
+                        <div class="modal-hint">Ví dụ: nhập <strong>50000000</strong> nghĩa là cho phép số dư tháng xuống tới <strong>-50.000.000đ</strong>.</div>
+                        <input id="spendcap-input" type="number" class="modal-input" min="0" step="1000" placeholder="Nhập hạn mức (VND)..." />
+                    </div>
+                </div>
+                <div class="modal-card">
+                    <div class="modal-section">
+                        <p><strong>Xem trước</strong></p>
+                        <div class="import-preview" id="spendcap-preview">—</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-alt" type="button" onclick="closeSpendCapModal()">Hủy</button>
+                <button class="btn" type="button" onclick="saveSpendCap()">Lưu hạn mức</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="special-approve-modal" class="modal hidden">
+        <div class="modal-backdrop" onclick="closeSpecialApproveModal()"></div>
+        <div class="modal-content">
+            <h3>Duyệt đặc biệt (vượt hạn mức)</h3>
+            <div class="modal-card">
+                <div class="modal-section">
+                    <p><strong>Lý do duyệt</strong></p>
+                    <div class="modal-hint">Bắt buộc nhập lý do khi duyệt giao dịch vượt hạn mức.</div>
+                    <textarea id="special-approve-reason" class="modal-input" style="height:110px; resize:none;" placeholder="Nhập lý do..."></textarea>
+                    <div class="modal-hint" id="special-approve-meta">—</div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-alt" type="button" onclick="closeSpecialApproveModal()">Hủy</button>
+                <button class="btn" type="button" onclick="confirmSpecialApprove()">Duyệt</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+    <script src="ui.js"></script>
+    <script src="export.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
